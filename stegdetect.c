@@ -762,7 +762,7 @@ histogram_chi_jphide(short *data, int bits)
 {
 	int i, range, highpeak, negative;
 	extern int jphpos[];
-	float f, f2, sum, false;
+	float f, f2, sum, false_positive;
 
 	/* Image is too small */
 	if (jphpos[0] < 500)
@@ -791,7 +791,7 @@ histogram_chi_jphide(short *data, int bits)
 		return (0);
 	}
 
-	false = 0;
+	false_positive = 0;
 	f2 = chi2test(data, bits, unify_false_jphide, 0, jphpos[0]);
 	if (debug & DBG_ENDVAL)
 		fprintf(stdout, "Pos[0]: %04d[:] %8.5f%%: %8.5f%%\n",
@@ -830,7 +830,7 @@ histogram_chi_jphide(short *data, int bits)
 		range = 250;
 
 	negative = highpeak = 0;
-	false = sum = 0;
+	false_positive = sum = 0;
 	for (i = range; i <= bits && (!negative || i < 4*jphpos[0]);
 	    i += range) {
 		f = chi2test(data, bits, unify_jphide, 0, i);
@@ -845,8 +845,8 @@ histogram_chi_jphide(short *data, int bits)
 			negative++;
 		}
 		if (i <= jphpos[1] && f2 >= 0.95) {
-			false += f2 * range;
-			if (false * 1.10 >= jphpos[1])
+			false_positive += f2 * range;
+			if (false_positive * 1.10 >= jphpos[1])
 				negative++;
 		}
 
@@ -867,9 +867,9 @@ histogram_chi_jphide(short *data, int bits)
 		if ((debug & DBG_CHI) &&
 		    ((debug & DBG_PRINTZERO) || f != 0))
 			fprintf(stdout, "%04d: %8.5f%% %8.5f%% %.2f %.2f %s\n",
-			    i, f * 100, f2*100, sum, false,
+			    i, f * 100, f2*100, sum, false_positive,
 			    (i <= jphpos[0] && f2*0.99 > f) ||
-			    (i <= jphpos[1] && false * 1.10 >= jphpos[1]) 
+			    (i <= jphpos[1] && false_positive * 1.10 >= jphpos[1]) 
 			    ? "**" : "");
 
 	}
